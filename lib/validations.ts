@@ -75,3 +75,30 @@ export const settingsSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(80),
   currency: z.string().trim().min(1, "Currency is required").max(10),
 });
+
+export const setupSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(80),
+  email: z.string().trim().email("Please enter a valid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  currency: z.string().trim().min(1).max(10).default("PKR"),
+});
+
+export const adminCreateUserSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(80),
+  email: z.string().trim().email("Please enter a valid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  currency: z.string().trim().min(1).max(10).default("PKR"),
+  createStarterCategories: z.boolean().optional().default(true),
+});
+
+export const adminUpdateUserSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(80).optional(),
+  email: z.string().trim().email("Please enter a valid email address").optional(),
+  currency: z.string().trim().min(1).max(10).optional(),
+  isActive: z.boolean().optional(),
+  password: z
+    .string()
+    .min(6, "Password must be at least 6 characters")
+    .optional()
+    .or(z.literal("")),
+});

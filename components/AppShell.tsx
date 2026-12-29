@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -12,15 +12,18 @@ import {
   LogOut,
   Plus,
   Sparkles,
+  ShieldCheck,
 } from "lucide-react";
+import type { UserRole } from "@/types";
 
 interface AppShellProps {
   children: React.ReactNode;
   onQuickAdd?: () => void;
   userName?: string;
+  userRole?: UserRole;
 }
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
@@ -28,9 +31,48 @@ const NAV_ITEMS = [
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
-export function AppShell({ children, onQuickAdd, userName }: AppShellProps) {
+export function AppShell({
+  children,
+  onQuickAdd,
+  userName,
+  userRole,
+}: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [resolvedRole, setResolvedRole] = useState<UserRole | undefined>(
+    userRole
+  );
+  const [resolvedName, setResolvedName] = useState<string | undefined>(
+    userName
+  );
+
+  useEffect(() => {
+    if (userRole) {
+      setResolvedRole(userRole);
+    }
+    if (userName) {
+      setResolvedName(userName);
+    }
+    if (!userRole) {
+      fetch("/api/auth/me")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.user) {
+            setResolvedRole(data.user.role);
+            if (!userName) setResolvedName(data.user.name);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [userRole, userName]);
+
+  const navItems =
+    resolvedRole === "super_admin"
+      ? [
+          ...BASE_NAV_ITEMS,
+          { href: "/admin", label: "Admin Portal", icon: ShieldCheck },
+        ]
+      : BASE_NAV_ITEMS;
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -55,7 +97,7 @@ export function AppShell({ children, onQuickAdd, userName }: AppShellProps) {
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active =
               item.href === "/"
@@ -83,11 +125,13 @@ export function AppShell({ children, onQuickAdd, userName }: AppShellProps) {
         </nav>
 
         <div className="p-4 border-t border-white/10 space-y-3">
-          {userName && (
+          {resolvedName && (
             <div className="px-2">
-              <p className="text-xs text-gray-500">Signed in as</p>
+              <p className="text-xs text-gray-500">
+                {resolvedRole === "super_admin" ? "Super Admin" : "Signed in as"}
+              </p>
               <p className="text-sm font-medium text-gray-200 truncate">
-                {userName}
+                {resolvedName}
               </p>
             </div>
           )}
@@ -138,8 +182,12 @@ export function AppShell({ children, onQuickAdd, userName }: AppShellProps) {
 
       {/* Mobile Bottom Nav */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-white/10 bg-[#0b0b0b]/95 backdrop-blur-xl px-2 py-1.5">
-        <div className="grid grid-cols-5 gap-1">
-          {NAV_ITEMS.map((item) => {
+        <div
+          className={`grid gap-1 ${
+            navItems.length === 6 ? "grid-cols-6" : "grid-cols-5"
+          }`}
+        >
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active =
               item.href === "/"

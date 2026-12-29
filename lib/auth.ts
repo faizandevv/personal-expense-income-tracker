@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
+import type { UserRole } from "@/types";
 
 export const SESSION_COOKIE_NAME = "finflow_session";
 
@@ -8,6 +9,7 @@ export interface SessionPayload {
   userId: string;
   email: string;
   name: string;
+  role: UserRole;
   currency: string;
 }
 
@@ -60,6 +62,7 @@ export async function verifySessionToken(
       userId: payload.userId,
       email: payload.email,
       name: typeof payload.name === "string" ? payload.name : "User",
+      role: payload.role === "super_admin" ? "super_admin" : "user",
       currency:
         typeof payload.currency === "string" ? payload.currency : "PKR",
     };

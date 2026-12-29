@@ -1,9 +1,12 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
+import type { UserRole } from "@/types";
 
 export interface IUser extends Document {
   name: string;
   email: string;
   passwordHash: string;
+  role: UserRole;
+  isActive: boolean;
   currency: string;
   createdAt: Date;
 }
@@ -20,6 +23,13 @@ const UserSchema = new Schema<IUser>(
       index: true,
     },
     passwordHash: { type: String, required: true },
+    role: {
+      type: String,
+      enum: ["super_admin", "user"],
+      default: "user",
+      index: true,
+    },
+    isActive: { type: Boolean, default: true },
     currency: { type: String, default: "PKR", trim: true },
   },
   {

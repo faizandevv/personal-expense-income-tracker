@@ -55,6 +55,7 @@ export async function PATCH(request: NextRequest) {
       userId: session.userId,
       email: updated.email,
       name: updated.name,
+      role: updated.role === "super_admin" ? "super_admin" : "user",
       currency: updated.currency,
     });
 

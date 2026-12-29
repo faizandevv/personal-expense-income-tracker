@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, Sparkles, ArrowRight } from "lucide-react";
+import { Lock, Mail, Sparkles, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 
 export default function LoginPage() {
@@ -10,6 +10,7 @@ export default function LoginPage() {
   const { showToast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -85,13 +86,25 @@ export default function LoginPage() {
             <div className="relative">
               <Lock className="absolute left-3.5 top-3 h-4 w-4 text-gray-500" />
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-white/10 bg-black/50 pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full rounded-xl border border-white/10 bg-black/50 pl-10 pr-10 py-2.5 text-sm text-white placeholder-gray-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-2.5 rounded-md p-0.5 text-gray-500 hover:text-gray-200 transition-colors"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
             </div>
           </div>
 
@@ -106,11 +119,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-xs text-gray-500">
-          Private single-user workspace. Run{" "}
-          <code className="text-gray-300 bg-black/60 px-1.5 py-0.5 rounded">
-            npm run seed
-          </code>{" "}
-          to initialize your account.
+          Multi-tenant finance workspace. Contact your Super Admin for access.
         </p>
       </div>
     </div>

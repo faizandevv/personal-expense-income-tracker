@@ -1,3 +1,4 @@
+export type UserRole = "super_admin" | "user";
 export type AccountType = "cash" | "bank" | "wallet" | "card";
 export type CategoryType = "income" | "expense";
 export type TransactionType = "income" | "expense" | "transfer";
@@ -7,8 +8,15 @@ export interface UserDTO {
   _id: string;
   name: string;
   email: string;
+  role: UserRole;
+  isActive: boolean;
   currency: string;
   createdAt: string;
+}
+
+export interface AdminUserDTO extends UserDTO {
+  accountCount: number;
+  transactionCount: number;
 }
 
 export interface AccountDTO {

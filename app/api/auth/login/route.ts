@@ -32,6 +32,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!user.isActive) {
+      return NextResponse.json(
+        { error: "This account has been suspended. Contact your administrator." },
+        { status: 403 }
+      );
+    }
+
     const isValid = await verifyPassword(
       parsed.data.password,
       user.passwordHash
@@ -43,10 +50,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const role = user.role === "super_admin" ? "super_admin" : "user";
     const token = await signSessionToken({
       userId: user._id.toString(),
       email: user.email,
       name: user.name,
+      role,
       currency: user.currency,
     });
 
@@ -55,6 +64,7 @@ export async function POST(request: NextRequest) {
         _id: user._id.toString(),
         name: user.name,
         email: user.email,
+        role,
         currency: user.currency,
       },
     });
